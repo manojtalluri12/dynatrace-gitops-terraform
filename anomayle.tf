@@ -1,4 +1,4 @@
-resource "dynatrace_custom_app_anomalies" "#name#" {
+resource "dynatrace_custom_app_anomalies" "manoj" {
   scope = "CUSTOM_APPLICATION-1234567890000000"
   error_rate_increase {
     enabled        = true
