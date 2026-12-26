@@ -1,4 +1,4 @@
-name: Dynatrace GitOps Terraform Pipeline
+name: Dynatrace Serverless GitOps Pipeline
 
 on:
   pull_request:
@@ -15,9 +15,12 @@ concurrency:
 jobs:
   plan:
     name: Terraform Plan
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: ap-south-1
       DYNATRACE_ENV_URL: ${{ secrets.DYNATRACE_ENV_URL }}
       DYNATRACE_API_TOKEN: ${{ secrets.DYNATRACE_API_TOKEN }}
 
@@ -25,7 +28,12 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Terraform Init
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.11.4"
+
+      - name: Terraform Init (S3 Backend)
         run: terraform init
 
       - name: Terraform Validate
@@ -38,10 +46,13 @@ jobs:
     name: Terraform Apply (Requires Approval)
     needs: plan
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
 
     env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: ap-south-1
       DYNATRACE_ENV_URL: ${{ secrets.DYNATRACE_ENV_URL }}
       DYNATRACE_API_TOKEN: ${{ secrets.DYNATRACE_API_TOKEN }}
 
@@ -49,8 +60,13 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Terraform Init
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.11.4"
+
+      - name: Terraform Init (S3 Backend)
         run: terraform init
 
       - name: Terraform Apply
-        run: terraform apply -auto-approve -no-color
+        run: terraform apply -auto-approve -lock-timeout=2m -no-color
