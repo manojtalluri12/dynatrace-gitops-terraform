@@ -1,5 +1,5 @@
 resource "dynatrace_custom_app_anomalies" "manoj" {
-  scope = "CUSTOM_APPLICATION-1234567890000000"
+  scope = "dynatrace.davis.anomalydetection"
   error_rate_increase {
     enabled        = true
     detection_mode = "fixed"
