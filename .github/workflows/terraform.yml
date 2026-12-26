@@ -42,12 +42,6 @@ jobs:
       - name: Terraform Plan
         run: terraform plan -no-color
 
-  apply:
-    name: Terraform Apply (Requires Approval)
-    needs: plan
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-    environment: production
 
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
